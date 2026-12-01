@@ -206,11 +206,12 @@ button.fin-summary-card:hover{filter:brightness(.97);transform:translateY(-1px)}
 .fin-credit-stats .fin-stat{min-height:110px;background:#eef7ff}
 .fin-credit-stats .c-deep{background:linear-gradient(125deg,#072b67,#0b53ac)}
 .fin-credit-layout{display:grid;grid-template-columns:1.16fr 1fr;gap:12px;margin-bottom:13px}
-.fin-bank-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fin-bank-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .fin-credit-card{min-width:0;min-height:191px;border:0;border-radius:13px;text-align:left;color:#fff;display:flex;flex-direction:column;gap:9px;padding:17px 13px;cursor:pointer}
 .fin-credit-card.card-nubank{background:linear-gradient(145deg,#570bb3,#9b22d3)}
 .fin-credit-card.card-bradesco{background:linear-gradient(145deg,#bf1029,#ed2c3d)}
 .fin-credit-card.card-amazon{background:linear-gradient(145deg,#111d31,#304962)}
+.fin-credit-card.card-inter{background:linear-gradient(145deg,#ea6300,#ff941f)}
 .fin-credit-card:hover{filter:brightness(1.08)}
 .cc-header{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800}
 .fin-go{background:#ffffffed;color:#1b4673;width:27px;height:27px;display:grid;place-items:center;border-radius:100%;font-size:23px}
