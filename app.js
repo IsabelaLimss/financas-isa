@@ -31,8 +31,10 @@ function actualC(r){return cents(r.actual)}
 function expectedC(r){return cents(r.expected)}
 function discountC(r){return cents(r.discount)}
 function lateC(r){return cents(r.late)}
-function balanceC(r){return Math.max(0,expectedC(r)+lateC(r)-discountC(r)-actualC(r))}
-function completed(r){return (r.status==='Paga'||r.status==='Antecipada')&&balanceC(r)===0&&actualC(r)>0}
+// Fatura confirmada como paga, mas sem valor líquido comprovado: não presumir pagamento nem desconto.
+function paidWithoutAmount(r){return r.paidAmountUnverified===true&&(r.status==='Paga'||r.status==='Antecipada')&&!present(r.actual)}
+function balanceC(r){return paidWithoutAmount(r)?0:Math.max(0,expectedC(r)+lateC(r)-discountC(r)-actualC(r))}
+function completed(r){return paidWithoutAmount(r)||((r.status==='Paga'||r.status==='Antecipada')&&balanceC(r)===0&&actualC(r)>0)}
 function sumRows(l,fn){return l.rows.reduce((a,r)=>a+fn(r),0)}
 function paidC(l){return sumRows(l,actualC)}
 function remainingC(l){return sumRows(l,balanceC)}
@@ -75,7 +77,7 @@ function bankBadge(l,large=false){let id=l.id==='nubank'?'nubank':l.id==='brades
 function renderTabs(){let el=$('tabs');el.innerHTML=`<button class="tab ${selected==='resumo'?'active':''}" data-tab="resumo" ${selected==='resumo'?'aria-current="page"':''}>Resumo</button>`+loans.map(l=>`<button class="tab ${selected===l.id?'active':''}" data-tab="${esc(l.id)}" ${selected===l.id?'aria-current="page"':''}>${esc(l.name)}</button>`).join('');}
 function empty(){return `<div class="empty-state"><div class="empty-mark">▤</div><h2>Seu painel financeiro está pronto</h2><p>Para proteger seus dados, o ZIP público não contém valores de empréstimos nem histórico de pagamentos. Importe o arquivo pessoal de dados fornecido separadamente. A partir daí, os nove contratos aparecerão e serão salvos somente neste navegador.</p><button class="btn primary" type="button" data-action="import">Importar meus nove empréstimos</button><div class="privacy-callout">Não envie o arquivo pessoal de dados ao Cloudflare Pages. O navegador salva as informações apenas neste dispositivo. Faça backup antes de limpar o navegador ou trocar de aparelho.</div></div>`}
 function summary(){
- const m=totals(),den=m.paid+m.remaining,pct=den?100*m.paid/den:0,quitados=loans.length-m.active;
+ const m=totals(),den=m.paid+m.remaining,pct=den?100*m.paid/den:0,quitados=loans.length-m.active,paidUnverified=loans.reduce((acc,l)=>acc+l.rows.filter(paidWithoutAmount).length,0);
  const pctPaid=den?perc(pct):'0,0%',pctUnpaid=den?perc(100-pct):'0,0%';
  // Progresso por contrato: parcelas completamente quitadas / total de parcelas.
  const rows=loans.map(l=>{
@@ -95,7 +97,7 @@ function summary(){
  ${metric('cash','Valor a devolver',money(fromCents(m.contracted)),'Total contratual previsto')}
  ${metric('cash','Valor recebido',money(fromCents(m.received)),'Soma dos nove empréstimos')}
  ${metric('calendar','Total das parcelas por mês',money(fromCents(m.monthly)),'Soma das parcelas dos contratos ativos · sem descontos')}
- ${metric('check','Total pago',money(fromCents(m.paid)),`${pctPaid} do total projetado`)}
+ ${metric('check','Total pago',money(fromCents(m.paid)),paidUnverified?`${paidUnverified} parcelas pagas com valor líquido a confirmar · total parcial`:`${pctPaid} do total projetado`)}
  ${metric('percent','Quanto falta',money(fromCents(m.remaining)),`${pctUnpaid} do total projetado`)}
  ${metric('cash','Total de juros',money(fromCents(m.cost+m.late)),'Juros/encargos + multas registradas')}
  ${metric('percent','Total de descontos',money(fromCents(m.discount)),'Economia registrada')}
